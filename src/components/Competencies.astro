@@ -1,0 +1,281 @@
+---
+import { useTranslations, type Lang } from '../i18n/utils';
+import fs from 'node:fs';
+import path from 'node:path';
+
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+const competenciesDir = path.resolve('public/images/competencies');
+const exts = ['webp', 'jpg', 'jpeg', 'png'];
+
+function findImage(slug: string): string | null {
+  for (const ext of exts) {
+    const file = path.join(competenciesDir, `${slug}.${ext}`);
+    if (fs.existsSync(file)) return `/images/competencies/${slug}.${ext}`;
+  }
+  return null;
+}
+
+interface Competency {
+  slug: string;
+  urlSlug: string;
+  tag: string;
+  title: string;
+  short: string;
+  alt: string;
+  fallback: string;
+  image: string | null;
+  hero?: boolean;
+  num: string;
+  numColor: string;
+}
+
+const items: Competency[] = [
+  { slug: 'bitcoin',   urlSlug: 'bitcoin',     tag: t('comp.bitcoin.tag'),   title: t('comp.bitcoin.title'),   short: t('comp.bitcoin.short'),   alt: t('comp.bitcoin.alt'),   fallback: 'bg-c-btc', image: findImage('bitcoin'),   hero: true, num: '1', numColor: '#F7931A' },
+  { slug: 'software',  urlSlug: 'software',    tag: t('comp.software.tag'),  title: t('comp.software.title'),  short: t('comp.software.short'),  alt: t('comp.software.alt'),  fallback: 'bg-c-sw',  image: findImage('software'),  num: '2', numColor: '#F7931A' },
+  { slug: 'firmware',  urlSlug: 'firmware',    tag: t('comp.firmware.tag'),  title: t('comp.firmware.title'),  short: t('comp.firmware.short'),  alt: t('comp.firmware.alt'),  fallback: 'bg-c-fw',  image: findImage('firmware'),  num: '3', numColor: '#F7931A' },
+  { slug: 'smarthome', urlSlug: 'smarthome',   tag: t('comp.smarthome.tag'), title: t('comp.smarthome.title'), short: t('comp.smarthome.short'), alt: t('comp.smarthome.alt'), fallback: 'bg-c-sh',  image: findImage('smarthome'), num: '4', numColor: '#F7931A' },
+];
+---
+
+<section id="competencies" class="bg-[#0F1A14]">
+  <div class="max-w-6xl mx-auto px-6 md:px-8 py-24 md:py-32">
+    <h2 class="font-display font-semibold text-3xl md:text-4xl tracking-tight text-paper mb-14">
+      {t('comp.title')}
+    </h2>
+
+    <div class="comp-list">
+      {items.map((c, i) => (
+        <a
+          href={lang === 'hu' ? `/hu/${c.urlSlug}/` : `/${c.urlSlug}/`}
+          class="comp-card group"
+          style={`--i: ${i}`}
+        >
+          {/* Left dark panel: number + text */}
+          <div class="comp-left">
+            <span class="comp-num" aria-hidden="true" style={`color: ${c.numColor}`}>{c.num}</span>
+            <div class="comp-body">
+              <span class="comp-tag">{c.tag.replace(/^\d+\s*[–—-]\s*/, '')}</span>
+              <h3 class="comp-title">{c.title}</h3>
+              <p class="comp-short">{c.short}</p>
+            </div>
+          </div>
+
+          {/* Right: full-bleed image */}
+          <div class="comp-img">
+            {c.image
+              ? <img
+                  src={c.image}
+                  alt={c.alt}
+                  loading={c.hero ? 'eager' : 'lazy'}
+                  {...(c.hero ? { fetchpriority: 'high' } : {})}
+                  decoding="async"
+                  class="comp-img-el"
+                />
+              : <div class={`comp-img-el ${c.fallback}`} role="img" aria-label={c.alt}></div>
+            }
+            <span class="comp-arr" aria-hidden="true">↗</span>
+          </div>
+        </a>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  /* ── List ── */
+  .comp-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+  }
+
+  /* ── Card: [left panel] [image] ── */
+  .comp-card {
+    display: grid;
+    grid-template-columns: 44% 56%;
+    min-height: 220px;
+    border-radius: 1.25rem;
+    overflow: hidden;
+    text-decoration: none;
+
+    opacity: 0;
+    translate: 0 20px;
+    animation: card-in 0.45s ease forwards;
+    animation-delay: calc(var(--i) * 70ms + 80ms);
+  }
+
+  @media (min-width: 768px) {
+    .comp-card { min-height: 250px; }
+  }
+
+  /* mobile: stack vertically */
+  @media (max-width: 639px) {
+    .comp-card {
+      grid-template-columns: 1fr;
+      height: unset;
+    }
+    .comp-img {
+      aspect-ratio: 16 / 7;
+    }
+    .comp-left {
+      padding: 1.5rem !important;
+    }
+    .comp-num {
+      font-size: 2.5rem !important;
+    }
+  }
+
+  @keyframes card-in {
+    to { opacity: 1; translate: 0 0; }
+  }
+
+  /* ── Left panel: number + text ── */
+  .comp-left {
+    background: #182318;
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    padding: 2rem 1.75rem 2rem 2rem;
+    gap: 1.25rem;
+  }
+  @media (min-width: 768px) {
+    .comp-left { padding: 2.25rem 2rem 2.25rem 2.5rem; gap: 1.5rem; }
+  }
+
+  /* ── Large number ── */
+  .comp-num {
+    font-size: 3.5rem;
+    font-weight: 700;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.04em;
+    opacity: 0.75;
+    flex-shrink: 0;
+    /* align top of number with top of tag text */
+    margin-top: -0.1em;
+    transition: opacity 0.3s ease;
+  }
+  @media (min-width: 768px) {
+    .comp-num { font-size: 4.5rem; }
+  }
+  .comp-card:hover .comp-num {
+    opacity: 1;
+  }
+
+  /* ── Text block ── */
+  .comp-body {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 0.4rem;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .comp-tag {
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 0.625rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #E8A33C;
+  }
+
+  .comp-title {
+    overflow-wrap: anywhere;
+    font-size: 1.375rem;
+    font-weight: 700;
+    color: rgba(245, 240, 232, 1);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+  @media (min-width: 768px) {
+    .comp-title { font-size: 1.625rem; }
+  }
+
+  @media (min-width: 640px) and (max-width: 1023px) {
+    .comp-card { grid-template-columns: 50% 50%; }
+    .comp-left { padding: 1.5rem; gap: .75rem; }
+    .comp-num { font-size: 2.5rem; }
+    .comp-title { font-size: 1.375rem; }
+  }
+
+  .comp-short {
+    font-size: 0.9rem;
+    color: rgba(245, 240, 232, 0.78);
+    line-height: 1.6;
+  }
+  @media (min-width: 768px) {
+    .comp-short { font-size: 0.9375rem; }
+  }
+
+  .comp-arr {
+    position: absolute;
+    top: 0.875rem;
+    right: 0.875rem;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    background: rgba(245, 240, 232, 0.15);
+    backdrop-filter: blur(6px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    color: rgba(245, 240, 232, 0.9);
+    transition: background 0.25s ease, color 0.25s ease, translate 0.25s ease;
+  }
+  .comp-card:hover .comp-arr {
+    background: #E8A33C;
+    color: #0F1A14;
+    translate: 2px -2px;
+  }
+
+  /* ── Image panel — full bleed ── */
+  .comp-img {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .comp-img-el {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: scale 0.6s ease;
+  }
+  .comp-card:hover .comp-img-el {
+    scale: 1.04;
+  }
+
+  /* ── Fallback gradients ── */
+  .bg-c-btc {
+    background:
+      radial-gradient(circle at 30% 70%, #F7931A 0%, transparent 45%),
+      radial-gradient(circle at 70% 30%, #4A1F00 0%, transparent 50%),
+      linear-gradient(135deg, #2A1100 0%, #5C2D00 100%);
+  }
+  .bg-c-sw {
+    background:
+      radial-gradient(ellipse at 80% 20%, rgba(232,163,60,0.18) 0%, transparent 50%),
+      linear-gradient(135deg, #1F352B 0%, #0A1F15 100%);
+  }
+  .bg-c-fw {
+    background:
+      radial-gradient(circle at 50% 50%, rgba(232,163,60,0.12) 0%, transparent 60%),
+      linear-gradient(135deg, #0F2A1F 0%, #1F4A35 100%);
+  }
+  .bg-c-sh {
+    background: linear-gradient(135deg, #1A2E25 0%, #3F5F52 50%, #B8801F 100%);
+  }
+  .bg-c-3d {
+    background: conic-gradient(from 45deg at 50% 50%, #1F352B 0%, #2F4A3F 25%, #1F352B 50%, #2F4A3F 75%, #1F352B 100%);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .comp-card { animation: none; opacity: 1; translate: none; }
+    .comp-img-el, .comp-arr { transition: none; }
+  }
+</style>

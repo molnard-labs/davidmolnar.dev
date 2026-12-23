@@ -1,0 +1,35 @@
+# build output
+dist/
+.astro/
+.cache/
+
+# dependencies
+node_modules/
+
+# logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Codex local/remote artifacts
+.codex-remote-attachments/
+.codex/
+.agents/
+
+# env
+.env
+.env.*
+!.env.example
+
+# editor
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea
+
+# OS
+.DS_Store
+Thumbs.db
+design-previews/
+temp/

@@ -1,0 +1,25 @@
+---
+import CompetencyPage from '../components/CompetencyPage.astro';
+import SmartHomeStack from '../components/SmartHomeStack.astro';
+import { useTranslations } from '../i18n/utils';
+const t = useTranslations('en');
+---
+<CompetencyPage
+  lang="en"
+  competency="smarthome"
+  title={`${t('comp.smarthome.title')} — David Molnar`}
+  description={t('comp.smarthome.short')}
+  detail={t('comp.smarthome.detail')}
+  tag={t('comp.smarthome.tag')}
+  image="/images/competencies/smarthome.webp"
+  fallbackClass="bg-c-sh"
+  altHref="/hu/smarthome/"
+>
+  <SmartHomeStack slot="extra" lang="en" />
+</CompetencyPage>
+
+<style>
+  .bg-c-sh {
+    background: linear-gradient(135deg, #1A2E25 0%, #3F5F52 50%, #B8801F 100%);
+  }
+</style>

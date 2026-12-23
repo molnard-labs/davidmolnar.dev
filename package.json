@@ -1,0 +1,23 @@
+{
+  "name": "davidmolnar-dev",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Source of davidmolnar.dev — personal site",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check:site": "node scripts/check-site.mjs",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@tabler/icons": "3.46.0",
+    "astro": "^4.16.7"
+  },
+  "devDependencies": {
+    "@astrojs/tailwind": "^5.1.2",
+    "tailwindcss": "^3.4.14",
+    "typescript": "^5.6.3"
+  }
+}
